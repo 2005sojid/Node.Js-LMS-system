@@ -1,101 +1,129 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+<div align="center">
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+# 🎓 JMath LMS — Backend
 
-  <p align="center">This is a custom LMS SYSTEM based on Nest.Js with PostgreSQL + TypeORM 
-  
-  2005sojid and me made  this project :) </p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**REST API for a math learning platform: teachers build classes and assignments,<br/>students submit answers, the server checks them as math expressions and scores them.**
 
-## Description
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![TypeORM](https://img.shields.io/badge/TypeORM-FE0803?logo=typeorm&logoColor=white)
+![mathjs](https://img.shields.io/badge/mathjs-answer%20checking-5C2D91)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+</div>
 
-## Project setup
+## ✨ Features
 
-```bash
-$ yarn install
+- **Classes and people:** teachers, students, classes with schedule and place; add and remove students from a class.
+- **Curriculum:** topics with numbered problems; each problem stores its correct answer as JSON with one or more answer fields.
+- **Assignments:** a set of problems from a topic, given to a class with a deadline.
+- **Automatic grading:** answers are compared with [mathjs](https://mathjs.org/), so equivalent expressions count as correct (`1/2`, `0.5` and `2/4` all match). The score is the percentage of correct fields across the assignment.
+- **Resubmission:** a student can update a submission, and the score is recalculated.
+- **Class performance:** one request returns every student's score on every assignment of a class, ready for a gradebook table.
+- **Validation:** all input goes through `class-validator` DTOs, including nested answer structures.
+
+## 🗂️ Data model
+
+```mermaid
+erDiagram
+    TEACHER ||--o{ CLASS : teaches
+    CLASS ||--o{ STUDENT : has
+    CLASS ||--o{ ASSIGNMENT : gets
+    TOPIC ||--o{ PROBLEM : contains
+    TOPIC ||--o{ ASSIGNMENT : covers
+    ASSIGNMENT }o--o{ PROBLEM : includes
+    ASSIGNMENT ||--o{ SUBMISSION : receives
+    STUDENT ||--o{ SUBMISSION : makes
 ```
 
-## Compile and run the project
+## 🔌 API
 
-```bash
-# development
-$ yarn run start
+| Resource | Endpoints |
+|---|---|
+| Teachers | `GET /teachers/getOne/:id` · `POST /teachers/create` · `POST /teachers/update/:id` · `POST /teachers/delete/:id` |
+| Students | `GET /students/getOne/:id` · `POST /students/create` · `POST /students/update/:id` · `POST /students/delete/:id` |
+| Classes | `GET /classes/getOne/:id` · `POST /classes/create` · `POST /classes/update/:id` · `POST /classes/delete/:id` |
+| Class members | `GET /class-students/:classId/students` · `POST /class-students/:classId/add-student/:studentId` · `POST /class-students/:classId/remove-student/:studentId` |
+| Topics | `GET /topics/getAll` · `GET /topics/getOne/:id` · `POST /topics/create` · `POST /topics/update/:id` · `POST /topics/delete/:id` |
+| Problems | `GET /problems/getAll` · `GET /problems/getOne/:id` · `POST /problems/create` · `POST /problems/update/:id` · `POST /problems/delete/:id` |
+| Assignments | `GET /assignments/getOne/:id` · `POST /assignments/create` · `POST /assignments/update/:id` · `POST /assignments/delete/:id` |
+| Submissions | `POST /submissions/:studentId/submit-assignment/:assignmentId` · `POST /submissions/:studentId/update-assignment/:assignmentId/submission-id/:submissionId` · `GET /submissions/student/:studentId` · `GET /submissions/assignment/:assignmentId` |
+| Performance | `GET /performances/class/:classId` |
 
-# watch mode
-$ yarn run start:dev
+### Example: submitting an assignment
 
-# production mode
-$ yarn run start:prod
+```http
+POST /submissions/7/submit-assignment/3
+Content-Type: application/json
+
+{
+  "studentsId": 7,
+  "assignmentId": 3,
+  "score": 0,
+  "answer": [
+    { "problemId": 12, "fields": [ { "index": 0, "value": "2/4" } ] },
+    { "problemId": 13, "fields": [ { "index": 0, "value": "3" }, { "index": 1, "value": "-3" } ] }
+  ]
+}
 ```
 
-## Run tests
+The server ignores the client's `score`, checks each field against the problem's correct answer and stores the computed percentage.
+
+## 🚀 Getting started
+
+**Requirements:** Node.js 18+, PostgreSQL 14+.
 
 ```bash
-# unit tests
-$ yarn run test
-
-# e2e tests
-$ yarn run test:e2e
-
-# test coverage
-$ yarn run test:cov
+git clone https://github.com/2005sojid/Node.Js-LMS-system.git
+cd Node.Js-LMS-system
+npm install
 ```
 
-## Deployment
+Create a `.env` file in the project root:
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```env
+PORT=8000
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_NAME=jmath
+```
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Run it:
 
 ```bash
-$ yarn install -g mau
-$ mau deploy
+npm run start:dev    # watch mode, http://localhost:8000
+npm run build && npm run start:prod
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The schema is created automatically on start (TypeORM `synchronize`), so an empty database is enough.
 
-## Resources
+## 🧱 Project structure
 
-Check out a few resources that may come in handy when working with NestJS:
+```
+src/
+├── entities/            TypeORM entities: teacher, student, class, topic, problem, assignment, submission
+├── modules/             one Nest module per resource (controller + service + DTOs)
+│   ├── user/            teacher and student
+│   ├── class/ class-students/
+│   ├── topic/ problem/ assignment/
+│   ├── submission/      submitting, resubmitting, listing
+│   └── performance/     class gradebook
+├── utilities/
+│   ├── calculations/    mathjs answer comparison and scoring
+│   ├── exceptions/      app-level HTTP exceptions
+│   └── repository-utils/
+└── database/            PostgreSQL connection
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## 🛣️ Roadmap
 
-## Support
+- Authentication (JWT) and password hashing
+- TypeORM migrations instead of `synchronize`
+- OpenAPI / Swagger docs
+- Unit tests for the grading logic
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## 👥 Authors
 
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Built as a team by **[Alisher Radjabov](https://github.com/AliNek09)** and **[Sojid Bahronov](https://github.com/2005sojid)**.
